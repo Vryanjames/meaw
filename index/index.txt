@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 50%, #87CEEB 100%);
+            overflow: hidden;
+        }
+        
+        .clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            opacity: 0.9;
+            animation: float 20s infinite linear;
+        }
+        
+        .cloud::before {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+        }
+        
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 20%;
+            left: -100px;
+            animation-duration: 25s;
+        }
+        .cloud1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+        
+        .cloud2 {
+            width: 80px;
+            height: 35px;
+            top: 40%;
+            left: -80px;
+            animation-duration: 30s;
+            animation-delay: 5s;
+        }
+        .cloud2::before {
+            width: 60px;
+            height: 40px;
+            top: -20px;
+            right: 15px;
+        }
+        
+        .cloud3 {
+            width: 120px;
+            height: 45px;
+            top: 15%;
+            left: -120px;
+            animation-duration: 35s;
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            from { transform: translateX(0); }
+            to { transform: translateX(calc(100vw + 200px)); }
+        }
+        
+        .hearts-container {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .pixel-heart {
+            width: 32px;
+            height: 32px;
+            position: relative;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        .pixel-heart:nth-child(2) { animation-delay: 0.2s; }
+        .pixel-heart:nth-child(3) { animation-delay: 0.4s; }
+        .pixel-heart:nth-child(4) { animation-delay: 0.6s; }
+        .pixel-heart:nth-child(5) { animation-delay: 0.8s; }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .pixel-heart::before {
+            content: '♥';
+            font-size: 32px;
+            color: #ff4757;
+            text-shadow: 3px 3px 0px #c44569;
+        }
+        
+        .pixel-heart.empty::before {
+            color: #74b9ff;
+            text-shadow: 3px 3px 0px #0984e3;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 20;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        
+        .start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+        
+        .title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2.5rem;
+            color: #ff4757;
+            text-shadow: 
+                4px 4px 0px #c44569,
+                8px 8px 0px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255,71,87,0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(255,71,87,0.8)); }
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: #2d3436;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+        }
+        
+        .pixel-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            padding: 20px 40px;
+            background: #dfe6e9;
+            border: 4px solid #2d3436;
+            box-shadow: 
+                4px 4px 0px #2d3436,
+                inset -4px -4px 0px #b2bec3,
+                inset 4px 4px 0px #ffffff;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #2d3436;
+            text-transform: uppercase;
+        }
+        
+        .pixel-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0px #2d3436,
+                inset -4px -4px 0px #b2bec3,
+                inset 4px 4px 0px #ffffff;
+        }
+        
+        .main-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 60px;
+            z-index: 15;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s;
+        }
+        
+        .main-menu.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .menu-item {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            animation: hover 3s ease-in-out infinite;
+        }
+        
+        .menu-item:nth-child(2) { animation-delay: 0.5s; }
+        .menu-item:nth-child(3) { animation-delay: 1s; }
+        
+        @keyframes hover {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .menu-item:hover {
+            transform: scale(1.1) translateY(-5px);
+        }
+        
+        .menu-icon {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 4px solid #2d3436;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 
+                6px 6px 0px rgba(0,0,0,0.2),
+                inset -4px -4px 0px rgba(0,0,0,0.1),
+                inset 4px 4px 0px rgba(255,255,255,0.8);
+            transition: all 0.3s;
+        }
+        
+        .menu-item:hover .menu-icon {
+            box-shadow: 
+                8px 8px 0px rgba(0,0,0,0.3),
+                inset -4px -4px 0px rgba(0,0,0,0.1),
+                inset 4px 4px 0px rgba(255,255,255,0.8);
+            background: #fff;
+        }
+        
+        .menu-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            color: #2d3436;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 10px;
+            border: 2px solid #2d3436;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .menu-item:hover .menu-label {
+            opacity: 1;
+        }
+        
+        .pixel-cat {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            font-size: 4rem;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(180deg, #55efc4 0%, #00b894 100%);
+            border-top: 4px solid #00b894;
+            z-index: 4;
+        }
+        
+        .grass::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                #55efc4 0px,
+                #55efc4 10px,
+                #00b894 10px,
+                #00b894 20px
+            );
+        }
+        
+        .content-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 85%;
+            max-width: 900px;
+            height: 80%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 6px solid #2d3436;
+            border-radius: 20px;
+            box-shadow: 
+                10px 10px 0px rgba(0,0,0,0.3),
+                inset -6px -6px 0px rgba(0,0,0,0.1),
+                inset 6px 6px 0px rgba(255,255,255,0.8);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s;
+            overflow: hidden;
+        }
+        
+        .content-screen.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .screen-header {
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #2d3436;
+        }
+        
+        .screen-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            color: white;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+        }
+        
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            background: #ff4757;
+            border: 3px solid #2d3436;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+        
+        .close-btn:hover {
+            transform: scale(1.1);
+            background: #ff3838;
+        }
+        
+        .screen-content {
+            padding: 30px;
+            height: calc(100% - 70px);
+            overflow-y: auto;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .polaroid {
+            background: white;
+            padding: 15px 15px 40px 15px;
+            border: 3px solid #2d3436;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .polaroid:nth-child(even) { transform: rotate(2deg); }
+        .polaroid:nth-child(3n) { transform: rotate(-1deg); }
+        
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        
+        .polaroid-img {
+            width: 100%;
+            height: 200px;
+            background: #dfe6e9;
+            border: 2px solid #2d3436;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .polaroid-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .polaroid-caption {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            text-align: center;
+            margin-top: 10px;
+            color: #2d3436;
+        }
+        
+        .message-container {
+            background: #f8f9fa;
+            border: 4px solid #2d3436;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .message-bubble {
+            background: white;
+            border: 3px solid #2d3436;
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .message-bubble::before {
+            content: '💌';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            font-size: 1.5rem;
+            background: white;
+            padding: 0 10px;
+        }
+        
+        .message-text {
+            font-size: 1.5rem;
+            line-height: 1.8;
+            color: #2d3436;
+            font-family: 'VT323', monospace;
+        }
+        
+        .message-signature {
+            text-align: right;
+            margin-top: 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: #ff4757;
+        }
+        
+        .typing-cat {
+            font-size: 3rem;
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            animation: typing 1s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        /* Music Player with Video */
+        .music-player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .video-container {
+            width: 100%;
+            max-width: 500px;
+            border: 4px solid #2d3436;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.3);
+            background: #000;
+        }
+        
+        video {
+            width: 100%;
+            display: block;
+        }
+        
+        .vinyl-record {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 30%, #2d3436 0%, #000 100%);
+            border-radius: 50%;
+            border: 6px solid #2d3436;
+            position: relative;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.3);
+            animation: spin 4s linear infinite;
+            animation-play-state: paused;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .vinyl-record.playing {
+            animation-play-state: running;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .vinyl-label {
+            width: 60px;
+            height: 60px;
+            background: #ff4757;
+            border-radius: 50%;
+            border: 3px solid #2d3436;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .vinyl-hole {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #dfe6e9;
+            border-radius: 50%;
+            border: 2px solid #2d3436;
+        }
+        
+        .player-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            background: #dfe6e9;
+            border: 4px solid #2d3436;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+        
+        .control-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+        }
+        
+        .control-btn.play {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+            background: #55efc4;
+        }
+        
+        .song-info {
+            text-align: center;
+            background: white;
+            border: 3px solid #2d3436;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        }
+        
+        .song-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+        
+        .song-artist {
+            font-size: 1.2rem;
+            color: #636e72;
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 3;
+        }
+        
+        .particle {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatUp 10s infinite linear;
+            opacity: 0.6;
+        }
+        
+        @keyframes floatUp {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            to {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .title { font-size: 1.5rem; }
+            .main-menu { gap: 30px; flex-direction: column; }
+            .menu-icon { width: 80px; height: 80px; font-size: 2rem; }
+            .gallery { grid-template-columns: 1fr; }
+            .message-text { font-size: 1.2rem; }
+            .video-container { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="clouds">
+            <div class="cloud cloud1"></div>
+            <div class="cloud cloud2"></div>
+            <div class="cloud cloud3"></div>
+        </div>
+        
+        <div class="particles" id="particles"></div>
+        
+        <div class="hearts-container">
+            <div class="pixel-heart"></div>
+            <div class="pixel-heart"></div>
+            <div class="pixel-heart"></div>
+            <div class="pixel-heart empty"></div>
+            <div class="pixel-heart empty"></div>
+        </div>
+        
+        <div class="start-screen" id="startScreen">
+            <h1 class="title">WILL YOU BE MY<br>VALENTINE?</h1>
+            <p class="subtitle">From My Heart to Yours 💕</p>
+            <button class="pixel-btn" onclick="startGame()">START</button>
+        </div>
+        
+        <div class="main-menu" id="mainMenu">
+            <div class="menu-item" onclick="openScreen('gallery')">
+                <div class="menu-icon">📷</div>
+                <div class="menu-label">MEMORIES</div>
+            </div>
+            <div class="menu-item" onclick="openScreen('message')">
+                <div class="menu-icon">💌</div>
+                <div class="menu-label">MESSAGE</div>
+            </div>
+            <div class="menu-item" onclick="openScreen('music')">
+                <div class="menu-icon">🎧</div>
+                <div class="menu-label">OUR SONG</div>
+            </div>
+        </div>
+        
+        <!-- Gallery Screen -->
+        <div class="content-screen" id="galleryScreen">
+            <div class="screen-header">
+                <span class="screen-title">📷 OUR MEMORIES</span>
+                <button class="close-btn" onclick="closeScreen('gallery')">✕</button>
+            </div>
+            <div class="screen-content">
+                <div class="gallery">
+                    <div class="polaroid">
+                        <div class="polaroid-img">
+                            <img src="chicken.jpg" alt="Chicken">
+                        </div>
+                        <div class="polaroid-caption">Chicken Date 🍗</div>
+                    </div>
+                    <div class="polaroid">
+                        <div class="polaroid-img">
+                            <img src="drink.jpg" alt="Drink">
+                        </div>
+                        <div class="polaroid-caption">Drinks Together 🥤</div>
+                    </div>
+                    <div class="polaroid">
+                        <div class="polaroid-img">
+                            <img src="fries.jpg" alt="Fries">
+                        </div>
+                        <div class="polaroid-caption">Fries & Fun 🍟</div>
+                    </div>
+                    <div class="polaroid">
+                        <div class="polaroid-img">
+                            <img src="meaw.jpg" alt="Meaw">
+                        </div>
+                        <div class="polaroid-caption">Meaw Moment 🐱</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message Screen -->
+        <div class="content-screen" id="messageScreen">
+            <div class="screen-header">
+                <span class="screen-title">💌 FOR YOU</span>
+                <button class="close-btn" onclick="closeScreen('message')">✕</button>
+            </div>
+            <div class="screen-content">
+                <div class="message-container">
+                    <div class="message-bubble">
+                        <p class="message-text">
+                            I love how you make even my worst days feel better just by being there. You're not just my girlfriend, you're my peace and my happiness. Every moment with you is something I'll always treasure. I'm so lucky to have you in my life. 💖
+                        </p>
+                        <div class="message-signature">- Your Love</div>
+                    </div>
+                    <div class="typing-cat">🐱</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Music Screen with VIDEO -->
+        <div class="content-screen" id="musicScreen">
+            <div class="screen-header">
+                <span class="screen-title">🎧 OUR SONG</span>
+                <button class="close-btn" onclick="closeScreen('music')">✕</button>
+            </div>
+            <div class="screen-content">
+                <div class="music-player">
+                    <!-- Video Player -->
+                    <div class="video-container">
+                        <video id="videoPlayer" width="100%" controls>
+                            <source src="multo.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                    
+                    <div class="song-info">
+                        <div class="song-title">Multo</div>
+                        <div class="song-artist">Cup of Joe</div>
+                    </div>
+                    
+                    <!-- Vinyl Animation synced with video -->
+                    <div class="vinyl-record" id="vinyl">
+                        <div class="vinyl-label">🎵</div>
+                        <div class="vinyl-hole"></div>
+                    </div>
+                    
+                    <div class="player-controls">
+                        <button class="control-btn play" id="playBtn" onclick="togglePlay()">▶</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pixel-cat">🐱</div>
+        <div class="grass"></div>
+    </div>
+    
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const emojis = ['💕', '💖', '💗', '💓', '💝', '🌸', '✨'];
+            
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                particle.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 10000);
+            }, 1000);
+        }
+        
+        createParticles();
+        
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('mainMenu').classList.add('active');
+            }, 300);
+        }
+        
+        function openScreen(type) {
+            document.getElementById(type + 'Screen').classList.add('active');
+        }
+        
+        function closeScreen(type) {
+            document.getElementById(type + 'Screen').classList.remove('active');
+            if (type === 'music') {
+                const video = document.getElementById('videoPlayer');
+                video.pause();
+                isPlaying = false;
+                document.getElementById('vinyl').classList.remove('playing');
+                document.getElementById('playBtn').textContent = '▶';
+            }
+        }
+        
+        let isPlaying = false;
+        
+        function togglePlay() {
+            const video = document.getElementById('videoPlayer');
+            const vinyl = document.getElementById('vinyl');
+            const btn = document.getElementById('playBtn');
+            
+            if (video.paused) {
+                video.play();
+                vinyl.classList.add('playing');
+                btn.textContent = '⏸';
+                isPlaying = true;
+            } else {
+                video.pause();
+                vinyl.classList.remove('playing');
+                btn.textContent = '▶';
+                isPlaying = false;
+            }
+        }
+        
+        // Sync vinyl with video state
+        document.getElementById('videoPlayer').addEventListener('ended', function() {
+            document.getElementById('vinyl').classList.remove('playing');
+            document.getElementById('playBtn').textContent = '▶';
+            isPlaying = false;
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.content-screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                const video = document.getElementById('videoPlayer');
+                video.pause();
+                isPlaying = false;
+                document.getElementById('vinyl').classList.remove('playing');
+                document.getElementById('playBtn').textContent = '▶';
+            }
+        });
+    </script>
+</body>
+</html>
